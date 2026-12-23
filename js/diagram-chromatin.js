@@ -197,3 +197,54 @@ DIAGRAMS.tadHijack = function () {
   s += t(x0 + 140, B + 66, '~650 kb upstream of AR', { size: 11, cls: 'dg-muted' });
   return svg(880, 330, 'TAD boundaries keep enhancers with their own genes; losing a boundary lets an enhancer hijack an oncogene; copying an enhancer boosts AR', s);
 };
+
+/* ---------- 6. Histone marks as genome-browser tracks ---------- */
+DIAGRAMS.markTracks = function () {
+  const { t, svg } = IMM;
+  const XL = 150, XR = 860, TOP = 112, SP = 44, TH = 30;
+  const g = (x, c, w) => Math.exp(-(((x - c) / w) ** 2));
+  const sg = z => 1 / (1 + Math.exp(-z));
+  const wig = (x, k) => 0.07 * Math.sin(x / 5 + k) + 0.05 * Math.sin(x / 13 + 2 * k);
+  const tracks = [
+    ['ATAC', 'open DNA', '#64748b', x => g(x, 220, 9) + g(x, 342, 9)],
+    ['H3K4me1', 'enhancer (primed)', '#d9a13b', x => 0.8 * g(x, 203, 20) + 0.8 * g(x, 240, 20) + 0.4 * g(x, 300, 16) + 0.45 * g(x, 392, 20)],
+    ['H3K27ac', 'switched ON', '#2f9e5a', x => 0.85 * g(x, 207, 12) + 0.85 * g(x, 234, 12) + g(x, 328, 11) + 0.8 * g(x, 358, 13)],
+    ['H3K4me3', 'active promoter', '#3b74ad', x => g(x, 350, 13) + 0.55 * g(x, 375, 15)],
+    ['H3K36me3', 'gene being read', '#8b5cf6', x => sg((x - 375) / 8) * sg((600 - x) / 8) * (0.3 + 0.6 * Math.min(1, Math.max(0, (x - 375) / 225)) + wig(x, 1))],
+    ['H3K27me3', 'Polycomb silence', '#d64545', x => sg((x - 655) / 7) * sg((775 - x) / 7) * (0.75 + wig(x, 2))],
+    ['H3K9me3', 'deep silence', '#7f1d1d', x => sg((x - 793) / 5) * (0.85 + wig(x, 3))]
+  ];
+  let s = '';
+  /* region bands */
+  const bands = [[190, 252, 'Enhancer'], [318, 382, 'Promoter'], [382, 605, 'Gene body'], [645, 782, 'Silent gene'], [785, 860, 'Repeats']];
+  bands.forEach(([a, b, name], i) => {
+    s += `<rect x="${a}" y="${TOP - 6}" width="${b - a}" height="${tracks.length * SP + 4}" fill="${i % 2 ? '#94a3b8' : '#cbd5e1'}" opacity="0.14"/>`;
+    s += t((a + b) / 2, TOP + tracks.length * SP + 18, name, { size: 11.5, weight: 800, cls: 'dg-muted' });
+  });
+  /* gene model */
+  const GY = 66;
+  s += `<line x1="${XL}" y1="${GY}" x2="${XR}" y2="${GY}" stroke="#7c8799" stroke-width="2"/>`;
+  s += `<rect x="202" y="${GY - 9}" width="38" height="18" rx="4" fill="#ffe8c2" stroke="#c98a1f" stroke-width="1.6"/>` + t(221, GY - 18, 'enhancer', { size: 11, weight: 700, fill: '#8a5a00', cls: 'x' });
+  s += `<path d="M342,${GY} L342,${GY - 26} L366,${GY - 26}" fill="none" stroke="#1d4f82" stroke-width="2" marker-end="url(#im-ar)"/>` + t(342, GY - 34, 'TSS', { size: 11, weight: 700, fill: '#1d4f82', cls: 'x' });
+  [[344, 376], [420, 448], [498, 520], [568, 600]].forEach(([a, b]) => s += `<rect x="${a}" y="${GY - 8}" width="${b - a}" height="16" rx="2" fill="#3b74ad"/>`);
+  s += t(485, GY - 18, 'active gene →', { size: 11, weight: 700, fill: '#1d4f82', cls: 'x' });
+  [[680, 702], [728, 744], [758, 776]].forEach(([a, b]) => s += `<rect x="${a}" y="${GY - 8}" width="${b - a}" height="16" rx="2" fill="#9aa3b2"/>`);
+  s += t(714, GY - 18, 'silent gene', { size: 11, weight: 700, cls: 'dg-muted' });
+  for (let x = 796; x < 858; x += 8) s += `<rect x="${x}" y="${GY - 7}" width="5" height="14" fill="#7f1d1d" opacity="0.55"/>`;
+  s += t(826, GY - 18, 'repeats', { size: 11, weight: 700, fill: '#7f1d1d', cls: 'x' });
+  s += t(12, GY + 4, 'DNA', { size: 12.5, weight: 800, anchor: 'start' });
+  /* tracks */
+  tracks.forEach(([name, sub, col, f], i) => {
+    const base = TOP + i * SP + TH;
+    let d = `M${XL},${base}`;
+    for (let x = XL; x <= XR; x += 2) d += ` L${x},${(base - Math.max(0, Math.min(1.05, f(x))) * TH).toFixed(1)}`;
+    d += ` L${XR},${base} Z`;
+    s += `<line x1="${XL}" y1="${base}" x2="${XR}" y2="${base}" stroke="${col}" stroke-width="1" opacity="0.5"/>`;
+    s += `<path d="${d}" fill="${col}" opacity="0.85"/>`;
+    s += t(12, base - 14, name, { size: 12.5, weight: 800, anchor: 'start', fill: col, cls: 'x' });
+    s += t(12, base, sub, { size: 10.5, anchor: 'start', cls: 'dg-muted' });
+  });
+  /* sweeping read-down cursor */
+  s += `<line y1="${GY - 40}" y2="${TOP + tracks.length * SP}" stroke="#111827" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.6"><animate attributeName="x1" values="${XL};${XR};${XL}" dur="14s" repeatCount="indefinite"/><animate attributeName="x2" values="${XL};${XR};${XL}" dur="14s" repeatCount="indefinite"/></line>`;
+  return svg(880, TOP + tracks.length * SP + 30, 'Genome-browser tracks showing where ATAC signal and six histone marks sit across an enhancer, an active gene, a silent gene and repeats', s);
+};

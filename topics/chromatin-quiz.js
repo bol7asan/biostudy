@@ -3,6 +3,12 @@
   const t = TOPICS.find(x => x.id === 'chromatin');
   const b = t.branches.find(x => x.id === 'folding');
   b.quiz = [
+    { type: 'mcq', q: 'In a genome browser, a region shows a sharp ATAC peak, H3K4me1 and H3K27ac, but no H3K4me3. What is it?',
+      options: ['An active promoter', 'An active enhancer', 'A Polycomb-silenced gene', 'A gene body'], answer: 1,
+      explain: 'Read down the column: K4me1 + K27ac + open DNA without K4me3 is an active enhancer.' },
+    { type: 'mcq', q: 'Which mark looks like a broad blanket rising toward the 3\' end of a transcribed gene?',
+      options: ['H3K4me3', 'H3K27ac', 'H3K36me3', 'H3K9me3'], answer: 2,
+      explain: 'H3K36me3 is laid down as RNA polymerase travels through the gene body.' },
     { type: 'order', q: 'Put the levels of packing in order, smallest first.',
       items: ['DNA double helix', 'Nucleosomes', 'Loops', 'TADs', 'A/B compartments', 'Chromosome territories'],
       explain: 'Thread → spools → lassos → rooms → neighbourhoods → countries.' },

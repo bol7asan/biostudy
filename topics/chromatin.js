@@ -41,6 +41,15 @@ registerTopic({
   <tr><td>H3K27me3</td><td>silenced genes</td><td>Polycomb lock (written by EZH2)</td></tr>
   <tr><td>H3K9me3</td><td>heterochromatin, repeats</td><td>deep, long-term silence</td></tr>
 </table>
+<figure class="diagram" data-diagram="markTracks"><figcaption>A genome-browser view of one stretch of DNA. Each row is one mark; taller means more of it. The dashed line sweeps across: read down any column to see which marks sit there together.</figcaption></figure>
+<div class="callout key"><strong>Read down the column:</strong>
+<ul>
+  <li><b>Enhancer</b> = ATAC + H3K4me1 + H3K27ac (no K4me3)</li>
+  <li><b>Active promoter</b> = ATAC + H3K4me3 + H3K27ac (sharp peaks right at the TSS)</li>
+  <li><b>Gene body</b> = H3K36me3, rising toward the end of the gene</li>
+  <li><b>Silent gene</b> = a broad H3K27me3 blanket, no ATAC</li>
+  <li><b>Repeats</b> = a broad H3K9me3 blanket</li>
+</ul>Sharp peaks mark switches (promoters, enhancers). Broad blankets mark states (being read, or locked).</div>
 <div class="hooks">
   <div class="hook"><div class="h-top">✍️</div><div class="h-name">Writers</div><div class="h-say">Add tags. p300/CBP add acetyl; EZH2 adds K27me3.</div></div>
   <div class="hook"><div class="h-top">👓</div><div class="h-name">Readers</div><div class="h-say">Bind tags. BRD4 (a BET protein) reads acetyl and recruits the machinery.</div></div>
