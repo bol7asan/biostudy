@@ -1,0 +1,60 @@
+/* Chromatin Architecture · Branch 2 quiz and flashcards */
+(function () {
+  const t = TOPICS.find(x => x.id === 'chromatin');
+  const b = t.branches.find(x => x.id === 'models');
+  b.quiz = [
+    { type: 'match', q: 'Match each scale to a model that explains it.',
+      pairs: [['Fibre', 'Polymer melt'], ['Loops and TADs', 'Loop extrusion'], ['Compartments', 'Block copolymer'], ['Whole chromosome', 'Fractal globule']],
+      explain: 'Fibre is messy, loops are pulled, compartments are sorted, chromosomes keep to their own rooms.' },
+    { type: 'mcq', q: 'What did ChromEMT show about chromatin in cells?',
+      options: ['A regular 30 nm solenoid everywhere', 'A disordered 5–24 nm chain packed at different densities', 'Naked DNA with no nucleosomes', 'Only 300 nm fibres'], answer: 1,
+      explain: 'Ou et al. 2017: interphase chromatin is an irregular chain, not a neat 30 nm fibre.' },
+    { type: 'mcq', q: 'In the zig-zag (two-start) model, nucleosome 1 stacks mainly on…',
+      options: ['Nucleosome 2', 'Nucleosome 3', 'The lamina', 'CTCF'], answer: 1,
+      explain: 'Consecutive nucleosomes alternate between two stacks, so 1 sits on 3 and 2 sits on 4.' },
+    { type: 'match', q: 'Match the SMC motor to when it works.',
+      pairs: [['Cohesin', 'Interphase loops and TADs'], ['Condensin', 'Mitotic chromosome compaction']],
+      explain: 'Cohesin by day, condensin at division.' },
+    { type: 'match', q: 'Match the compartment model to its picture.',
+      pairs: [['LLPS', 'Oil in vinegar (droplet)'], ['PPPS', 'Safety pins (bridges on the chromatin)'], ['Block copolymer', 'Magnets (like attracts like)']],
+      explain: 'Droplets, pins and magnets.' },
+    { type: 'tf', q: 'In PPPS, chromatin can collapse into domains without forming a free-standing liquid droplet.', answer: true,
+      explain: 'Bridging proteins cross-link the chromatin itself.' },
+    { type: 'mcq', q: 'Which coactivators formed liquid-like condensates at super-enhancers in Sabari et al. 2018?',
+      options: ['CTCF and cohesin', 'BRD4 and MED1', 'HP1 and lamin', 'EZH2 and SUZ12'], answer: 1,
+      explain: 'Their disordered regions (IDRs) form droplets and concentrate the transcription machinery.' },
+    { type: 'mcq', q: 'Hi-C shows P(s) falling with a slope of about −1. Which model does that support?',
+      options: ['Equilibrium globule', 'Fractal (crumpled) globule', 'Solenoid', 'Radial loop'], answer: 1,
+      explain: 'An equilibrium globule predicts about −1.5. Crumpled paper, not cooked spaghetti.' },
+    { type: 'mcq', q: 'Why is a knot-free (fractal) fold useful for a cell?',
+      options: ['It stops all transcription', 'Any region can unfold and refold without untangling its neighbours', 'It makes DNA shorter', 'It removes histones'], answer: 1,
+      explain: 'Like pulling one corner out of crumpled paper.' },
+    { type: 'fill', q: 'Large silent regions tethered to the nuclear lamina are called ______ (abbreviation).', answer: ['LADs', 'LAD'],
+      explain: 'Lamina-associated domains.' },
+    { type: 'mcq', q: 'When cohesin is removed, what happens to Hi-C maps?',
+      options: ['Everything vanishes', 'Loops and TADs vanish; compartments stay and can get sharper', 'Compartments vanish; TADs stay', 'Nothing changes'], answer: 1,
+      explain: 'Rao 2017 and Schwarzer 2017. Loops need the motor; compartments do not.' },
+    { type: 'multi', q: 'Which belong to the passive force (compartmentalization)? (select all)',
+      options: ['A/B compartments', 'LADs', 'CTCF-anchored loop dots', 'Nuclear bodies like speckles'], answer: [0, 1, 3],
+      explain: 'Loop dots come from active extrusion; the rest come from sorting.' },
+    { type: 'mcq', q: 'Why might compartments get sharper when the motor is removed?',
+      options: ['Extrusion normally mixes chromatin and blurs the sorting', 'Cohesin makes compartments', 'CTCF is degraded too', 'Histone marks are lost'], answer: 0,
+      explain: 'The two forces compete: remove the motor and the magnets win more.' }
+  ];
+  b.cards = [
+    { front: 'The two-force consensus?', back: 'Active loop extrusion (cohesin + CTCF) makes TADs and loops; passive compartmentalization sorts A/B, LADs and bodies.' },
+    { front: 'Solenoid vs zig-zag?', back: 'Both ~30 nm fibres. Solenoid = one-start helix; zig-zag = two-start, nucleosomes alternate between two stacks.' },
+    { front: 'Polymer melt?', back: 'In cells chromatin is a disordered 5–24 nm chain in clutches, not a neat 30 nm fibre (ChromEMT, Ou 2017).' },
+    { front: 'Cohesin vs condensin?', back: 'Both SMC loop-extruding motors. Cohesin: interphase loops. Condensin: mitotic compaction.' },
+    { front: 'Transcription-driven loop models?', back: 'Pol II, supercoiling and Mediator help start or tune local enhancer–promoter loops, alongside extrusion.' },
+    { front: 'LLPS?', back: 'Weak multivalent contacts between protein IDRs and RNA make liquid droplets. Examples: HP1α, BRD4/MED1 at super-enhancers. In-cell evidence debated.' },
+    { front: 'PPPS?', back: 'Bridging proteins cross-link chromatin so it collapses into domains, no free droplet needed.' },
+    { front: 'Block copolymer model?', back: 'Chromosome = alternating A and B blocks; like attracts like, giving the A/B checkerboard.' },
+    { front: 'SBS model?', back: 'Strings and binders switch: floating binders bridge matching sites on the chromatin polymer, making loops, domains and compartments.' },
+    { front: 'Fractal globule?', back: 'Dense, knot-free fold; predicts P(s) ∝ s^−1, as early Hi-C found. Equilibrium globule predicts s^−1.5.' },
+    { front: 'Territories and the interchromatin compartment?', back: 'Each chromosome has its own patch; channels between hold nuclear bodies such as speckles.' },
+    { front: 'Mitotic scaffold?', back: 'Nested loops (~80 kb in ~400 kb) radiate from a helical condensin "spiral staircase" axis (Gibcus 2018).' },
+    { front: 'Key experiment for the two forces?', back: 'Remove cohesin: loop domains vanish, compartments stay or sharpen (Rao 2017; Schwarzer 2017).' },
+    { front: 'Mnemonics for this branch?', back: 'Neat in a tube, noodles in a nucleus. Droplets, pins and magnets. Crumpled paper, not cooked spaghetti. Pull and sort.' }
+  ];
+})();

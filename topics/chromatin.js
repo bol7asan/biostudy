@@ -7,7 +7,7 @@ registerTopic({
   color: '#ca8a04',
   intro: `
     <p><b>How to use this topic:</b> look at each picture first, then read the few lines under it, then open the <b>Test yourself</b> boxes. The ideas here sit under almost everything in gene regulation, including AR signalling in prostate cancer and how immune cells pick their identity.</p>
-    <p class="muted">Planned branches: 1 Folding the genome · 2 Histone marks and the writer/reader/eraser toolkit · 3 Enhancers, super-enhancers and pioneer factors · 4 Methods: ChIP-seq, CUT&amp;RUN, ATAC-seq, Hi-C · 5 Chromatin in prostate cancer · 6 Chromatin drugs and degraders. Branches are added on request.</p>`,
+    <p class="muted">Planned branches: 1 Folding the genome · 2 Models of chromatin architecture · 3 Histone marks and the writer/reader/eraser toolkit · 4 Enhancers, super-enhancers and pioneer factors · 5 Methods: ChIP-seq, CUT&amp;RUN, ATAC-seq, Hi-C · 6 Chromatin in prostate cancer · 7 Chromatin drugs and degraders. Branches are added on request.</p>`,
   branches: [
     {
       id: 'folding',
