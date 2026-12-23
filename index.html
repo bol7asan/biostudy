@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BioStudy</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    try { const t = localStorage.getItem('biostudy.theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><span class="brand-logo">🧬</span>BioStudy</a>
+    <span class="spacer"></span>
+    <a class="icon-btn" href="#/" title="All topics">All topics</a>
+    <button class="icon-btn" id="themeToggle" title="Toggle light/dark mode">🌓</button>
+  </header>
+
+  <main id="app"></main>
+  <footer class="site-footer">BioStudy is a personal study site. Content is for learning only, not medical advice.</footer>
+
+  <!-- core -->
+  <script src="js/app.js"></script>
+  <script src="js/review.js"></script>
+  <script src="js/diagrams.js"></script>
+  <script src="js/diagram-axis.js"></script>
+
+  <!-- TOPICS: add one <script> line per topic file -->
+  <script src="topics/prostate-cancer.js"></script>
+  <script src="topics/pc-genetics.js"></script>
+  <script src="topics/pc-genetics-quiz.js"></script>
+  <script src="js/diagram-raldh.js"></script>
+  <script src="topics/raldh.js"></script>
+  <script src="topics/raldh-quiz.js"></script>
+  <script src="js/diagram-raldh2.js"></script>
+  <script src="topics/raldh-b2.js"></script>
+  <script src="topics/raldh-b2-quiz.js"></script>
+  <script src="topics/raldh-b3.js"></script>
+  <script src="topics/raldh-b3-quiz.js"></script>
+  <script src="js/diagram-immuno.js"></script>
+  <script src="js/diagram-immuno2.js"></script>
+  <script src="topics/immunology.js"></script>
+  <script src="topics/immunology-quiz.js"></script>
+  <script src="js/diagram-progression.js"></script>
+  <script src="topics/pc-progression.js"></script>
+  <script src="topics/pc-progression-quiz.js"></script>
+  <script src="js/diagram-models.js"></script>
+  <script src="topics/pc-models.js"></script>
+  <script src="topics/pc-models-quiz.js"></script>
+  <script src="js/diagram-wetlab.js"></script>
+  <script src="topics/wetlab.js"></script>
+  <script src="topics/wetlab-quiz.js"></script>
+  <script src="js/diagram-ml.js"></script>
+  <script src="topics/ml.js"></script>
+  <script src="topics/ml-quiz.js"></script>
+  <script src="js/diagram-immunotherapy.js"></script>
+  <script src="topics/immunotherapy.js"></script>
+  <script src="topics/immunotherapy-quiz.js"></script>
+  <script src="js/diagram-chromatin.js"></script>
+  <script src="topics/chromatin.js"></script>
+  <script src="topics/chromatin-quiz.js"></script>
+
+  <script>startApp();</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+/* Chromatin Architecture · Branch 1 quiz and flashcards */
+(function () {
+  const t = TOPICS.find(x => x.id === 'chromatin');
+  const b = t.branches.find(x => x.id === 'folding');
+  b.quiz = [
+    { type: 'order', q: 'Put the levels of packing in order, smallest first.',
+      items: ['DNA double helix', 'Nucleosomes', 'Loops', 'TADs', 'A/B compartments', 'Chromosome territories'],
+      explain: 'Thread → spools → lassos → rooms → neighbourhoods → countries.' },
+    { type: 'mcq', q: 'A nucleosome is…',
+      options: ['A loop held by CTCF', 'About 147 bp of DNA wrapped around eight histones', 'A whole chromosome', 'An enhancer'], answer: 1,
+      explain: 'Two copies each of H2A, H2B, H3 and H4 make the octamer.' },
+    { type: 'match', q: 'Match each histone mark to its meaning.',
+      pairs: [['H3K4me3', 'Active promoter'], ['H3K27ac', 'Switched on right now'], ['H3K27me3', 'Polycomb silencing'], ['H3K9me3', 'Deep heterochromatin']],
+      explain: 'Acetyl = action; K27me3 and K9me3 = keep quiet.' },
+    { type: 'mcq', q: 'A region has H3K4me1 and H3K27ac but no H3K4me3. It is most likely…',
+      options: ['An active enhancer', 'A silenced promoter', 'Heterochromatin', 'A gene body'], answer: 0,
+      explain: 'K4me1 marks enhancers; K27ac says active; no K4me3 means not a promoter.' },
+    { type: 'match', q: 'Match the protein to its job.',
+      pairs: [['EZH2', 'Writer of H3K27me3'], ['BRD4', 'Reader of acetylation'], ['HDAC', 'Eraser of acetylation'], ['SWI/SNF', 'Remodeler that moves nucleosomes']],
+      explain: 'Writers add, readers bind, erasers remove, remodelers slide spools.' },
+    { type: 'mcq', q: 'In loop extrusion, what stops the cohesin ring?',
+      options: ['RNA polymerase', 'CTCF bound in a convergent orientation', 'Histone H1', 'The nuclear envelope'], answer: 1,
+      explain: 'Cohesin reels, CTCF stops, and the sites face each other: ▶ ◀.' },
+    { type: 'tf', q: 'Removing cohesin erases A/B compartments.', answer: false,
+      explain: 'Loops and TAD corners vanish, but compartments remain (and get sharper). They form by a different mechanism.' },
+    { type: 'mcq', q: 'On a Hi-C map, a bright dot at the corner of a square on the diagonal is…',
+      options: ['A TAD', 'A loop', 'A compartment', 'A mutation'], answer: 1,
+      explain: 'Squares are rooms (TADs), corner dots are loops, the checkerboard is compartments.' },
+    { type: 'match', q: 'Match the question to the method.',
+      pairs: [['Where does a protein bind?', 'ChIP-seq / CUT&RUN'], ['Where is chromatin open?', 'ATAC-seq'], ['What touches what?', 'Hi-C'], ['Does this enhancer matter?', 'CRISPR deletion or CRISPRi']],
+      explain: 'Who is there, is the door open, who talks to whom, does it matter.' },
+    { type: 'mcq', q: 'A CTCF site between an enhancer and an oncogene is deleted. What can happen?',
+      options: ['Nothing, CTCF only binds RNA', 'The enhancer can now loop to the oncogene and switch it on', 'The oncogene is deleted', 'All histones lose acetylation'], answer: 1,
+      explain: 'This is enhancer hijacking: the wall is gone, so the enhancer shouts at the neighbour.' },
+    { type: 'fill', q: 'The genome-wide map of where a transcription factor binds is called its ______.', answer: ['cistrome'],
+      explain: 'The AR cistrome is reprogrammed in prostate tumours, with FOXA1 and HOXB13 at the new sites.' },
+    { type: 'multi', q: 'Which are chromatin-level ways prostate cancer boosts AR or its partners? (select all)',
+      options: ['Extra copies of an AR enhancer about 650 kb from the gene', 'FOXA1 rearrangements that reposition a regulatory element', 'TMPRSS2–ERG putting ERG under an androgen-driven promoter', 'Loss of all nucleosomes'], answer: [0, 1, 2],
+      explain: 'Takeda 2018 (AR enhancer), Parolia 2019 (FOXA1 class 3, FOXMIND) and the TMPRSS2–ERG fusion.' },
+    { type: 'mcq', q: 'In Asangani et al. (Nature 2014), the BET inhibitor JQ1…',
+      options: ['Blocked testosterone production', 'Pulled BRD4 off AR target genes and beat direct AR blockade in CRPC xenografts', 'Deleted CTCF sites', 'Activated EZH2'], answer: 1,
+      explain: 'BRD4 binds AR; JQ1 acts downstream of AR and was more effective than enzalutamide in those models.' }
+  ];
+  b.cards = [
+    { front: 'The packing ladder?', back: 'DNA → nucleosomes → loops → TADs → A/B compartments → territories. Thread, spools, lassos, rooms, neighbourhoods, countries.' },
+    { front: 'Nucleosome?', back: '~147 bp of DNA around a histone octamer (2× H2A, H2B, H3, H4). Tails carry tags.' },
+    { front: 'TAD?', back: 'A domain whose parts touch each other more than the outside. A room.' },
+    { front: 'A vs B compartments?', back: 'A = open, active, clusters with A. B = closed, silent, often at the nuclear edge.' },
+    { front: 'How to read "H3K27ac"?', back: 'Histone H3, lysine 27, acetylated.' },
+    { front: 'Promoter vs enhancer marks?', back: 'Promoter: H3K4me3. Enhancer: H3K4me1. Active either way: H3K27ac.' },
+    { front: 'Silencing marks?', back: 'H3K27me3 (Polycomb, written by EZH2) and H3K9me3 (heterochromatin).' },
+    { front: 'Writers, readers, erasers, remodelers?', back: 'p300/CBP and EZH2 write; BRD4 reads acetyl; HDACs erase; SWI/SNF remodels.' },
+    { front: 'Loop extrusion in one line?', back: 'Cohesin reels DNA into a loop until it hits two CTCF sites facing each other.' },
+    { front: 'What survives cohesin loss?', back: 'A/B compartments. Loops and TAD corners disappear.' },
+    { front: 'Hi-C map features?', back: 'Squares on the diagonal = TADs, corner dots = loops, faint checkerboard = compartments.' },
+    { front: 'Enhancer hijacking?', back: 'A boundary is lost or an enhancer is moved, so it switches on an oncogene in the wrong room.' },
+    { front: 'AR enhancer in CRPC?', back: 'An enhancer ~650 kb from AR is gained in advanced disease; an extra copy reduced enzalutamide sensitivity (Takeda 2018).' },
+    { front: 'AR cistrome reprogramming?', back: 'AR binds new sites in tumours; FOXA1 and HOXB13 sit there and can shift AR binding (Pomerantz 2015).' },
+    { front: 'BET inhibition in CRPC?', back: 'BRD4 binds AR; JQ1 removes BRD4 from AR targets and beat direct AR blockade in xenografts (Asangani 2014).' }
+  ];
+})();

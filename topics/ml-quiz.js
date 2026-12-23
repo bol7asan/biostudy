@@ -1,0 +1,62 @@
+/* Machine Learning · Branch 1 quiz and flashcards */
+(function () {
+  const t = TOPICS.find(x => x.id === 'ml');
+  const b = t.branches.find(x => x.id === 'learning-loop');
+  b.quiz = [
+    { type: 'order', q: 'Put the learning loop in order.',
+      items: ['Guess (predict)', 'Grade (compute the loss)', 'Nudge (update weights using the gradient)', 'Repeat'],
+      explain: 'Guess. Grade. Nudge. Repeat.' },
+    { type: 'mcq', q: 'In gradient descent, you update each weight by…',
+      options: ['Adding the gradient times the learning rate', 'Subtracting the gradient times the learning rate', 'Setting it to zero', 'Multiplying it by the loss'], answer: 1,
+      explain: 'The gradient points uphill, so you subtract to go downhill.' },
+    { type: 'mcq', q: 'Your loss becomes nan after a few steps. First suspect…',
+      options: ['A learning rate that is too small', 'A learning rate that is too large', 'Too much data', 'Too few classes'], answer: 1,
+      explain: 'Steps that are too big overshoot more each time until the numbers explode.' },
+    { type: 'mcq', q: 'Loss barely moves after 1000 steps and the learning rate is 0.000001. Most likely…',
+      options: ['The model has overfitted', 'The learning rate is too small', 'The data are leaking', 'The metric is wrong'], answer: 1,
+      explain: 'Tiny steps crawl. Raise the learning rate.' },
+    { type: 'mcq', q: 'Train loss 0.01, validation loss 0.80. This is…',
+      options: ['Underfitting', 'Overfitting', 'A perfect model', 'Data leakage into validation only'], answer: 1,
+      explain: 'A large gap with low training error means the model memorised the training data.' },
+    { type: 'multi', q: 'Select ways to fight overfitting.',
+      options: ['More training data', 'Early stopping', 'Weight decay / dropout', 'Tuning on the test set', 'A smaller model'], answer: [0, 1, 2, 4],
+      explain: 'Tuning on the test set does not fight overfitting. It destroys your honest score.' },
+    { type: 'match', q: 'Match each data split to its role.',
+      pairs: [['Train', 'Learn the weights'], ['Validation', 'Make decisions (learning rate, stopping)'], ['Test', 'One honest final score']],
+      explain: 'Practice, mock, final. Never tune on the final.' },
+    { type: 'mcq', q: 'You split proteins at random and get 97% test accuracy. The likely problem is…',
+      options: ['The model is too small', 'Leakage: related proteins on both sides', 'Not enough GPUs', 'The labels are balanced'], answer: 1,
+      explain: 'Homologous proteins share sequence. Split by family or similarity to get an honest estimate.' },
+    { type: 'mcq', q: '99% of your samples are negative. A model that always says "negative" has…',
+      options: ['99% accuracy and 0% recall', '99% recall', '50% accuracy', '100% precision and recall'], answer: 0,
+      explain: 'Accuracy is high but it catches no positives. That is why accuracy misleads on imbalanced data.' },
+    { type: 'match', q: 'Match each metric to its plain-English meaning.',
+      pairs: [['Precision', 'Of my alarms, how many were real?'], ['Recall', 'Of the real ones, how many did I catch?'], ['False positive', 'A false alarm'], ['False negative', 'A missed real case']],
+      explain: 'Precision = TP/(TP+FP). Recall = TP/(TP+FN).' },
+    { type: 'mcq', q: 'Which loss suits predicting which of 20 amino acids is at a masked position?',
+      options: ['Mean squared error', 'Cross-entropy', 'Accuracy', 'AUROC'], answer: 1,
+      explain: 'Cross-entropy is the standard loss for classification, including token prediction in language models.' },
+    { type: 'fill', q: 'The gradient points ______ (uphill or downhill), so we step the opposite way.', answer: ['uphill'],
+      explain: 'The gradient is the direction of steepest increase of the loss.' },
+    { type: 'tf', q: 'Backpropagation is essentially the chain rule applied through the layers of a model.', answer: true,
+      explain: 'Slopes multiply through a chain of steps. That is all backprop is.' }
+  ];
+  b.cards = [
+    { front: 'The learning loop', back: 'Guess (predict), Grade (loss), Nudge (gradient step), Repeat.' },
+    { front: 'Model, loss, gradient', back: 'Model = function with adjustable weights. Loss = one number for how wrong. Gradient = which way each weight makes the loss rise.' },
+    { front: 'Why subtract the gradient?', back: 'It points uphill. Subtract to move downhill and lower the loss.' },
+    { front: 'Learning rate', back: 'The step size. Too small crawls, too big overshoots and diverges (nan). The first dial to check.' },
+    { front: 'Stochastic gradient descent', back: 'Estimate the gradient from a small random batch each step. Noisier but much cheaper, so it scales.' },
+    { front: 'Overfitting', back: 'Low training error, much higher validation error. The model memorised. Fix: more data, regularisation, early stopping, smaller model.' },
+    { front: 'Underfitting', back: 'High training and high validation error. The model is too simple or undertrained.' },
+    { front: 'Early stopping', back: 'Stop training when validation loss stops improving (the green line on the overfitting graph).' },
+    { front: 'Train / validation / test', back: 'Train learns weights. Validation guides decisions. Test gives one honest final score. Never tune on test.' },
+    { front: 'Data leakage', back: 'Test information sneaks into training (duplicates, relatives, shared normalisation). Results look great and are wrong.' },
+    { front: 'Splitting biological data', back: 'Split by protein family / sequence similarity, patient, or batch. Random splits leak.' },
+    { front: 'Precision and recall', back: 'Precision = TP/(TP+FP): of my alarms, how many real. Recall = TP/(TP+FN): of the real ones, how many caught.' },
+    { front: 'Why accuracy lies', back: 'On rare-positive data, always predicting negative scores high accuracy and finds nothing. Use precision, recall, AUPRC.' },
+    { front: 'AUROC vs AUPRC', back: 'AUROC = ranking quality across thresholds. AUPRC is more honest when positives are rare.' },
+    { front: 'MSE vs cross-entropy', back: 'MSE for numbers (punishes big misses). Cross-entropy for classes (punishes confident wrong answers).' },
+    { front: 'Maths you need', back: 'Slope (derivative), chain rule (backprop), dot product (matrix multiply), probability / cross-entropy (surprise).' }
+  ];
+})();
