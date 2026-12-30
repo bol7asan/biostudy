@@ -53,6 +53,7 @@
     <tr><td><b>Miss AR</b></td><td>Other receptors, for example the glucocorticoid receptor (GR), take over the AR gene programme.</td><td>AR-blocking drugs</td></tr>
   </tbody>
 </table>
+<p>Each escape pushed researchers towards a new drug. That history is in <a href="#/topic/prostate-cancer/drugs">The Drug Story</a>.</p>
 <details class="reveal"><summary>Test yourself: why is enzalutamide weaker against AR-V7?</summary>
 <p>Enzalutamide works by binding the <b>ligand-binding domain</b> of AR. AR-V7 does not have that domain, so the drug has nothing to bind and AR stays on. (This is why 22Rv1 is a useful AR-V7 model.)</p></details>
 

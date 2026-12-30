@@ -1,26 +1,42 @@
 'use strict';
 /* Prostate cancer drugs. Uses IMM helpers from js/diagram-immuno.js. */
 
-/* ---------- 1. Five ways to attack ---------- */
-DIAGRAMS.fiveWays = function () {
-  const { t, box, svg } = IMM;
-  const P = [
-    [20, 40, '1 · STARVE', 'cut off the hormone', '#fff1d6', '#d9a13b', '#8a5a00', 'M250,82 L345,150'],
-    [20, 250, '2 · JAM', 'block or destroy AR', '#dbeafe', '#3b74ad', '#1d4f82', 'M250,292 L345,250'],
-    [325, 330, '3 · CRACK', 'hit what is already broken', '#ffe3e3', '#d64545', '#b42318', 'M440,328 L440,286'],
-    [630, 250, '4 · DELIVER', 'post poison to its address', '#dcf5e6', '#2f9e5a', '#17603a', 'M630,292 L535,250'],
-    [630, 40, '5 · RECRUIT', 'bring in T cells', '#efe3ff', '#8b5cf6', '#5b21b6', 'M630,82 L535,150']
-  ];
-  let s = `<circle cx="440" cy="195" r="92" fill="#f3d9d9" stroke="#c2255c" stroke-width="3"/><circle cx="440" cy="205" r="42" fill="#c2255c" opacity=".22"/>`;
-  s += t(440, 150, 'TUMOUR CELL', { size: 14, weight: 800, fill: '#8f1d46', cls: 'x' }) + t(440, 212, 'AR', { size: 22, weight: 800, fill: '#8f1d46', cls: 'x' });
-  P.forEach(([x, y, a, b, bg, st, fg, path], i) => {
-    s += box(x, y, 230, 84, bg, st, 14) + t(x + 115, y + 37, a, { size: 19, weight: 800, fill: fg, cls: 'x' }) + t(x + 115, y + 62, b, { size: 15, fill: fg, cls: 'x' });
-    s += `<path d="${path}" stroke="${st}" stroke-width="3" fill="none" stroke-dasharray="5 5"/><circle r="7" fill="${st}"><animateMotion dur="2.4s" begin="-${i * .4}s" repeatCount="indefinite" path="${path}"/></circle>`;
-  });
-  return svg(880, 430, 'Five ways to attack a prostate tumour cell: starve, jam, crack, deliver, recruit', s);
+/* ---------- shared: AR drawn as a block with a slot at the bottom ---------- */
+const drugAR = (x, y, slot) => {
+  const g = slot === 'round' ? `h-34 a18,18 0 0 0 -36,0 h-34` : slot === 'square' ? `h-32 v-20 h-40 v20 h-32` : `h-104`;
+  return `<path d="M${x - 52},${y - 40} h104 v80 ${g} z" fill="#dbeafe" stroke="#3b74ad" stroke-width="3"/>` + IMM.t(x, y - 6, 'AR', { size: 22, weight: 800, fill: '#1d4f82', cls: 'x' });
 };
 
-/* ---------- 2. Block AR, or destroy it ---------- */
+/* ---------- 1. The drug becomes a key ---------- */
+DIAGRAMS.drugAsKey = function () {
+  const { t, box, svg } = IMM;
+  const plug = x => `<g><rect x="${x - 17}" y="172" width="34" height="34" rx="4" fill="#111827"/><animateTransform attributeName="transform" type="translate" values="0 74;0 0;0 0;0 74" keyTimes="0;.25;.9;1" dur="6s" repeatCount="indefinite"/></g>`;
+  const lamp = (x, on) => `<circle cx="${x}" cy="82" r="13" fill="${on ? '#f5b301' : '#8b95a5'}">${on ? '<animate attributeName="opacity" values=".2;.2;1;1;.2" keyTimes="0;.25;.3;.9;1" dur="6s" repeatCount="indefinite"/>' : ''}</circle>`;
+  let s = '';
+  [[185, 'NORMAL AR', false, 'Flutamide blocks the slot.', 'Growth is OFF', '#1d4f82'], [545, 'MUTANT AR', true, 'Flutamide now fits like a key.', 'Growth is ON', '#b42318']].forEach(([x, h, on, a, b, c]) => {
+    s += box(x - 172, 10, 344, 330, '#f6f8fb', '#c9d0da', 14) + t(x, 46, h, { size: 20, weight: 800, fill: '#1d2330', cls: 'x' }) + lamp(x, on) + drugAR(x, 150, on ? 'square' : 'round') + plug(x);
+    s += t(x, 296, a, { size: 17, fill: '#1d2330', cls: 'x' }) + t(x, 322, b, { size: 18, weight: 800, fill: c, cls: 'x' });
+  });
+  return svg(730, 350, 'Flutamide blocks normal AR, but in a mutant AR the same drug fits and switches growth on', s);
+};
+
+/* ---------- 2. AR-V7 has no slot ---------- */
+DIAGRAMS.noSlot = function () {
+  const { t, box, svg } = IMM;
+  const dna = x => `<rect x="${x - 120}" y="106" width="240" height="12" rx="6" fill="#2f9e5a"/>`;
+  let s = '';
+  [[185, 'FULL AR', 'Enzalutamide has a slot to sit in.', 'AR is quiet', '#1d4f82'], [545, 'AR-V7', 'No slot. The drug has no place to sit.', 'AR-V7 is always on', '#b42318']].forEach(([x, h, a, b, c], i) => {
+    s += box(x - 172, 10, 344, 330, '#f6f8fb', '#c9d0da', 14) + t(x, 46, h, { size: 20, weight: 800, fill: '#1d2330', cls: 'x' });
+    s += box(x - 52, 90, 104, 56, '#dbeafe', '#3b74ad', 6) + t(x, 125, 'engine', { size: 17, weight: 700, fill: '#1d4f82', cls: 'x' });
+    if (!i) s += `<path d="M${x - 52},146 h104 v54 h-34 a18,18 0 0 0 -36,0 h-34 z" fill="#fff1d6" stroke="#d9a13b" stroke-width="3"/>` + t(x, 172, 'slot', { size: 17, weight: 700, fill: '#8a5a00', cls: 'x' });
+    else s += `<path d="M${x - 52},152 h104 v48 h-104 z" fill="none" stroke="#b42318" stroke-width="2" stroke-dasharray="6 5"/>` + t(x, 182, 'missing', { size: 17, weight: 700, fill: '#b42318', cls: 'x' }) + `<circle cx="${x + 78}" cy="110" r="13" fill="#f5b301"><animate attributeName="opacity" values="1;.35;1" dur="1.6s" repeatCount="indefinite"/></circle>`;
+    s += `<circle cx="${x}" cy="200" r="16" fill="#111827"><animateTransform attributeName="transform" type="translate" values="${i ? '0 56;0 24;70 56;0 56' : '0 56;0 0;0 0;0 56'}" keyTimes="0;.25;${i ? '.5' : '.9'};1" dur="6s" repeatCount="indefinite"/></circle>`;
+    s += t(x, 300, a, { size: 17, fill: '#1d2330', cls: 'x' }) + t(x, 325, b, { size: 18, weight: 800, fill: c, cls: 'x' });
+  });
+  return svg(730, 350, 'Enzalutamide sits in the slot of full-length AR. AR-V7 is missing that slot and stays on', s);
+};
+
+/* ---------- 3. Block AR, or destroy it ---------- */
 DIAGRAMS.jamOrShred = function () {
   const { t, box, svg } = IMM;
   const D = '7s';
@@ -40,19 +56,18 @@ DIAGRAMS.jamOrShred = function () {
   return svg(880, 372, 'A blocker sits in AR. A degrader hooks AR to the cell\'s shredder and AR is destroyed', s);
 };
 
-/* ---------- 3. Test first, then choose ---------- */
-DIAGRAMS.weakSpots = function () {
-  const { t, box, arrow, svg } = IMM;
-  const R = [
-    ['BRCA2 lost', 'DNA repair is broken', 'PARP inhibitor', 'breaks the backup repair', '#d64545', '#ffe3e3', '#b42318'],
-    ['PTEN lost', 'growth brake is off', 'AKT inhibitor', 'cuts the growth signal below it', '#d9a13b', '#fff1d6', '#8a5a00']
-  ];
-  let s = t(140, 34, 'THE TEST FINDS', { size: 15, weight: 800, cls: 'dg-muted' }) + t(660, 34, 'SO YOU GIVE', { size: 15, weight: 800, cls: 'dg-muted' });
-  R.forEach(([a, b, c, d, st, bg, fg], i) => {
-    const y = 54 + i * 116;
-    s += box(10, y, 270, 90, bg, st) + t(145, y + 39, a, { size: 20, weight: 800, fill: fg, cls: 'x' }) + t(145, y + 66, b, { size: 16, fill: fg, cls: 'x' });
-    s += arrow(296, y + 45, 484, y + 45, { w: 3 }) + `<circle r="7" fill="${st}"><animateMotion dur="2.6s" begin="-${i * .5}s" repeatCount="indefinite" path="M296,${y + 45} L476,${y + 45}"/></circle>`;
-    s += box(500, y, 330, 90, '#dcf5e6', '#2f9e5a') + t(665, y + 39, c, { size: 20, weight: 800, fill: '#17603a', cls: 'x' }) + t(665, y + 66, d, { size: 16, fill: '#17603a', cls: 'x' });
+/* ---------- 4. AR and AKT: press one and the other rises ---------- */
+DIAGRAMS.seesaw = function () {
+  const { t, box, svg } = IMM;
+  const base = 230, D = '5s';
+  const bar = (x, name, to, fill) => {
+    const h0 = 80, y0 = base - h0;
+    return `<rect x="${x - 34}" y="${base - to}" width="68" height="${to}" rx="6" fill="${fill}"><animate attributeName="height" values="${h0};${h0};${to};${to};${h0}" keyTimes="0;.15;.45;.92;1" dur="${D}" repeatCount="indefinite"/><animate attributeName="y" values="${y0};${y0};${base - to};${base - to};${y0}" keyTimes="0;.15;.45;.92;1" dur="${D}" repeatCount="indefinite"/></rect>` + t(x, base + 24, name, { size: 17, weight: 800, fill: '#1d2330', cls: 'x' });
+  };
+  let s = '';
+  [['Block AR only', 26, 140, 'AKT takes over', '#b42318'], ['Block AKT only', 140, 26, 'AR takes over', '#b42318'], ['Block both', 26, 26, 'The tumour shrinks', '#17603a']].forEach(([h, a, k, say, c], i) => {
+    const x = 10 + i * 244;
+    s += box(x, 10, 232, 310, '#f6f8fb', '#c9d0da', 14) + t(x + 116, 46, h, { size: 18, weight: 800, fill: '#1d2330', cls: 'x' }) + bar(x + 68, 'AR', a, '#3b74ad') + bar(x + 164, 'AKT', k, '#d9a13b') + t(x + 116, 300, say, { size: 17, weight: 800, fill: c, cls: 'x' });
   });
-  return svg(840, 276, 'BRCA2 loss points to a PARP inhibitor. PTEN loss points to an AKT inhibitor', s);
+  return svg(740, 330, 'With PTEN lost, blocking AR raises AKT and blocking AKT raises AR. Blocking both lowers both', s);
 };
