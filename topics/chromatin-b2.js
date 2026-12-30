@@ -71,6 +71,8 @@
 
 <h2>Picture 7 · The consensus: two forces, tested by one experiment</h2>
 <figure class="diagram" data-diagram="dualForces"><figcaption>Simulated Hi-C before and after cohesin is removed. This is the experiment that split the two forces apart.</figcaption></figure>
+<p><b>Think of a rope with two kinds of magnet on it.</b> A hand (cohesin) keeps pulling up loops of rope, and pegs (CTCF) tell it where to stop. The magnets (A and B) try to snap to their own kind the whole time, but the hand keeps dragging them apart. Take the hand away and see what the magnets do.</p>
+<div class="lab" data-lab="cohesin"></div>
 <p>When cohesin is degraded in human cells, <b>all loop domains vanish</b>, but compartments and histone marks stay (Rao et al., <i>Cell</i> 2017). In mouse liver lacking the cohesin loader Nipbl, TADs vanish while compartments are <b>preserved and even reinforced</b> (Schwarzer et al., <i>Nature</i> 2017). So:</p>
 <ul>
   <li><b>Active loop extrusion</b> (cohesin + CTCF) makes insulation, TADs and targeted loops.</li>

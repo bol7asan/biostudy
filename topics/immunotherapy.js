@@ -30,6 +30,7 @@ registerTopic({
 
 <h2>Picture 2 · Two brakes</h2>
 <figure class="diagram" data-diagram="checkpoints"><figcaption>Watch the cycle: the brake is on, then the antibody lands on it and the T cell is free. Left is the early brake, right is the late one.</figcaption></figure>
+<div class="lab" data-lab="pd1"></div>
 <p>A <b>checkpoint</b> is a safety brake the immune system uses to avoid attacking your own body. Tumours lean on those brakes. There are two famous ones, and where they act is the key fact:</p>
 <ul>
   <li><b>CTLA-4</b> acts <b>early</b>, in the lymph node during priming. It competes with CD28 for CD80/86 on the dendritic cell, so it steals the "go" signal (signal 2 from the Immunology topic).</li>

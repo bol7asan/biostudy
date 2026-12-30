@@ -1,7 +1,7 @@
 'use strict';
 /* =========================================================
    Review mode: Recap, Flashcards (spaced repetition), Quick quiz
-   Cards come from a branch's optional  cards: [[front, back], ...]
+   Cards come from a branch's optional  cards: [[front, back], ...] or [{front, back}, ...]
    If a branch has none, they are generated from its quiz questions.
    ========================================================= */
 const CARDS_KEY = 'biostudy.cards.v1';
@@ -13,6 +13,8 @@ const CardStore = {
   put(all) { try { localStorage.setItem(CARDS_KEY, JSON.stringify(all)); } catch (e) { /* storage off */ } },
   grade(id, good) {
     const all = this.all();
+    if (!all[id]) Activity.mark('fresh');
+    Activity.mark('card');
     const cur = all[id] || { box: 1 };
     const box = good ? Math.min(5, cur.box + 1) : 1;
     all[id] = { box, due: Date.now() + BOX_DAYS[box] * 86400000 };
@@ -27,7 +29,7 @@ const CardStore = {
 
 function buildCards(t, b) {
   if (b.cards && b.cards.length) {
-    return b.cards.map((c, i) => ({ id: `${t.id}/${b.id}/${i}`, front: c[0], back: c[1], branch: b.title }));
+    return b.cards.map((c, i) => ({ id: `${t.id}/${b.id}/${i}`, front: Array.isArray(c) ? c[0] : c.front, back: Array.isArray(c) ? c[1] : c.back, branch: b.title }));
   }
   return (b.quiz || []).map((q, i) => {
     const p = prepareQuestion(q);
@@ -69,12 +71,12 @@ function renderReview(t, mode) {
       <nav class="crumbs"><a href="#/">Topics</a> › <a href="#/topic/${t.id}">${t.title}</a> › <span>Review</span></nav>
       <header class="branch-head">
         <div class="eyebrow">Quick review</div>
-        <h1>🔁 Review</h1>
+        <h1>Review</h1>
         <p class="lead">Refresh what you have learned without rereading the full notes.</p>
         <div class="tabs">
-          <a class="tab ${mode === 'recap' ? 'active' : ''}" href="${base}/recap">⚡ Recap</a>
-          <a class="tab ${mode === 'flashcards' ? 'active' : ''}" href="${base}/flashcards">🃏 Flashcards ${due ? `<span class="tab-count">${due} due</span>` : ''}</a>
-          <a class="tab ${mode === 'quiz' ? 'active' : ''}" href="${base}/quiz">✏️ Quick quiz</a>
+          <a class="tab ${mode === 'recap' ? 'active' : ''}" href="${base}/recap">Recap</a>
+          <a class="tab ${mode === 'flashcards' ? 'active' : ''}" href="${base}/flashcards">Flashcards ${due ? `<span class="tab-count">${due} due</span>` : ''}</a>
+          <a class="tab ${mode === 'quiz' ? 'active' : ''}" href="${base}/quiz">Quick quiz</a>
         </div>
       </header>
       <div class="chips-label">Include these branches:</div>
@@ -101,7 +103,8 @@ function extractRecap(b) {
   const doc = new DOMParser().parseFromString('<div>' + b.content + '</div>', 'text/html');
   const grab = node => { const c = node.cloneNode(true); c.querySelectorAll('.callout-title').forEach(x => x.remove()); return c.innerHTML; };
   const keys = doc.querySelectorAll('.callout.key');
-  const key = keys.length ? keys[keys.length - 1] : null;   // the closing "Key points" box
+  // the closing "Key points" box: the last one holding a list or table of points, else the last one
+  const key = Array.from(keys).reverse().find(k => k.querySelectorAll('li, tr').length >= 4) || keys[keys.length - 1] || null;
   return { key: key ? grab(key) : '', tips: Array.from(doc.querySelectorAll('.callout.tip')).map(grab) };
 }
 
@@ -151,7 +154,7 @@ function drawCards(rv, t, sel) {
   });
 }
 
-function runCards(rv, deck, back) {
+function runCards(rv, deck, back, backLabel = 'Back to flashcards') {
   const queue = deck.slice(), total = queue.length;
   let done = 0, again = 0;
   function show() {
@@ -201,7 +204,7 @@ function runCards(rv, deck, back) {
       <div class="ring" style="--deg:360deg"><div><b>✓</b><small>${total} cards</small></div></div>
       <h3>Session complete</h3>
       <p class="muted">${again ? `${again} card${again > 1 ? 's' : ''} needed another look, and they will come back sooner.` : 'You got every card on the first try.'}</p>
-      <div class="result-actions"><button class="btn primary" id="fcBack">Back to flashcards</button></div></div>`;
+      <div class="result-actions"><button class="btn primary" id="fcBack">${backLabel}</button></div></div>`;
     rv.querySelector('#fcBack').addEventListener('click', back);
   }
   show();

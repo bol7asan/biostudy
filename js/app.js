@@ -28,11 +28,13 @@ const Progress = {
     const prev = all[key] || { best: 0, attempts: 0 };
     all[key] = { best: Math.max(prev.best, pct), last: pct, attempts: prev.attempts + 1, date: Date.now() };
     try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(all)); } catch (e) { /* storage disabled */ }
+    Activity.mark('quiz');
   },
   resetTopic(topicId) {
     const all = this.all();
     Object.keys(all).forEach(k => { if (k.startsWith(topicId + '/')) delete all[k]; });
     localStorage.setItem(PROGRESS_KEY, JSON.stringify(all));
+    Activity.resetTopic(topicId);
   }
 };
 const bKey = (t, b) => `${t.id}/${b.id}`;
@@ -62,13 +64,16 @@ function sidebar(t, activeId) {
     return `<a class="side-link ${activeId === b.id ? 'active' : ''}" href="#/topic/${t.id}/${b.id}">
       <span class="side-num">${i + 1}</span><span class="side-title">${b.title}</span>${mark}</a>`;
   }).join('');
+  const here = t.branches.findIndex(b => b.id === activeId);
+  const where = here >= 0 ? `Branch ${here + 1} of ${t.branches.length}` : ({ __review: 'Quick review', __final: 'Final exam' }[activeId] || 'Topic overview');
   return `<aside class="sidebar">
-    <a class="side-topic" href="#/topic/${t.id}"><span class="side-icon">${t.icon || '🧬'}</span>${t.title}</a>
+    <button class="side-toggle" aria-expanded="false" onclick="const o=this.parentNode.classList.toggle('open');this.setAttribute('aria-expanded',o)"><span><b>${t.title}</b><small>${where}</small></span></button>
+    <a class="side-topic" href="#/topic/${t.id}">${t.title}</a>
     <nav>
       <a class="side-link ${activeId === '__overview' ? 'active' : ''}" href="#/topic/${t.id}"><span class="side-num">★</span><span class="side-title">Topic overview</span></a>
       ${items}
-      <a class="side-link review ${activeId === '__review' ? 'active' : ''}" href="#/topic/${t.id}/review"><span class="side-num">🔁</span><span class="side-title">Quick review</span></a>
-      <a class="side-link exam ${activeId === '__final' ? 'active' : ''}" href="#/topic/${t.id}/final"><span class="side-num">🏁</span><span class="side-title">Final exam</span></a>
+      <a class="side-link review ${activeId === '__review' ? 'active' : ''}" href="#/topic/${t.id}/review"><span class="side-num">↻</span><span class="side-title">Quick review</span></a>
+      <a class="side-link exam ${activeId === '__final' ? 'active' : ''}" href="#/topic/${t.id}/final"><span class="side-num">⚑</span><span class="side-title">Final exam</span></a>
     </nav>
   </aside>`;
 }
@@ -80,11 +85,13 @@ function hydrate(root) {
   });
   // click-to-enlarge for diagrams and images
   root.querySelectorAll('.diagram-svg, .content img').forEach(el => el.addEventListener('click', () => openLightbox(el)));
+  mountLabs(root);
   // collapsible "reveal" boxes are native <details>; nothing to do
 }
 function buildToc(root) {
   const toc = root.querySelector('#toc');
-  const heads = root.querySelectorAll('.content h3');
+  const h2s = root.querySelectorAll('.content h2');     // newer lessons use h2 sections, older ones h3
+  const heads = h2s.length >= 3 ? h2s : root.querySelectorAll('.content h3');
   if (!toc || heads.length < 3) { if (toc) toc.remove(); return; }
   toc.innerHTML = '<div class="toc-title">On this page</div>' + Array.from(heads).map((h, i) => {
     h.id = 'sec-' + i;
@@ -106,30 +113,6 @@ function openLightbox(el) {
 }
 
 /* ---------- pages ---------- */
-function renderHome() {
-  document.title = 'BioStudy';
-  const cards = TOPICS.map(t => {
-    const s = topicStats(t);
-    return `<a class="topic-card" href="#/topic/${t.id}" style="--accent:${t.color || '#4f46e5'}">
-      <div class="topic-icon">${t.icon || '🧬'}</div>
-      <h2>${t.title}</h2>
-      <p>${t.subtitle || ''}</p>
-      <div class="topic-meta"><span>${t.branches.length} branches · ${t.branches.reduce((n, b) => n + (b.quiz || []).length, 0)} questions</span>
-      <span>${s.done}/${t.branches.length} quizzes${s.done ? ` · avg ${s.avg}%` : ''}</span></div>
-      <div class="bar"><div style="width:${s.pct}%"></div></div>
-    </a>`;
-  }).join('');
-  setView(`
-    <section class="hero">
-      <h1>Biology Study Hub</h1>
-      <p>Choose a topic, work through each branch, then test yourself. Your quiz scores are saved in this browser.</p>
-    </section>
-    <section class="topic-grid">
-      ${cards}
-      <div class="topic-card placeholder"><div class="topic-icon">＋</div><h2>More topics soon</h2><p>Ask Claude to add a new topic. It will show up here automatically.</p></div>
-    </section>`);
-}
-
 function renderTopic(t) {
   document.title = `${t.title} · BioStudy`;
   const cards = t.branches.map((b, i) => `
@@ -142,9 +125,9 @@ function renderTopic(t) {
   const s = topicStats(t);
   const el = setView(`<div class="layout">${sidebar(t, '__overview')}
     <section class="main">
-      <nav class="crumbs"><a href="#/">Topics</a> › <span>${t.title}</span></nav>
-      <header class="topic-head" style="--accent:${t.color || '#4f46e5'}">
-        <div class="topic-head-icon">${t.icon || '🧬'}</div>
+      <nav class="crumbs"><a href="#/">Home</a> › <span>${t.title}</span></nav>
+      <header class="topic-head">
+        <div class="topic-head-art">${ART(t.id)}</div>
         <div><h1>${t.title}</h1><p class="lead">${t.subtitle || ''}</p></div>
       </header>
       <div class="progress-strip">
@@ -156,12 +139,12 @@ function renderTopic(t) {
       <h2 class="section-title">Branches</h2>
       <div class="branch-grid">${cards}
         <a class="branch-card exam" href="#/topic/${t.id}/review">
-          <div class="branch-card-top"><span class="branch-index">🔁</span><span class="badge muted">${typeof dueCountFor === 'function' ? dueCountFor(t) : 0} cards due</span></div>
+          <div class="branch-card-top"><span class="branch-index">↻</span><span class="badge muted">${typeof dueCountFor === 'function' ? dueCountFor(t) : 0} cards due</span></div>
           <h3>Quick review</h3><p>Recap, flashcards and a short quiz to refresh earlier branches without rereading.</p>
           <span class="branch-qcount">Recap · flashcards · quick quiz</span>
         </a>
         <a class="branch-card exam" href="#/topic/${t.id}/final">
-          <div class="branch-card-top"><span class="branch-index">🏁</span>${scoreBadge(Progress.get(`${t.id}/__final`))}</div>
+          <div class="branch-card-top"><span class="branch-index">⚑</span>${scoreBadge(Progress.get(`${t.id}/__final`))}</div>
           <h3>Final exam</h3><p>Mixed questions from every branch, in random order.</p>
           <span class="branch-qcount">${t.branches.reduce((n, b) => n + (b.quiz || []).length, 0)} questions in the pool</span>
         </a>
@@ -180,14 +163,14 @@ function renderBranch(t, b, quizMode) {
   const base = `#/topic/${t.id}/${b.id}`;
   const el = setView(`<div class="layout">${sidebar(t, b.id)}
     <section class="main">
-      <nav class="crumbs"><a href="#/">Topics</a> › <a href="#/topic/${t.id}">${t.title}</a> › <span>${b.title}</span></nav>
+      <nav class="crumbs"><a href="#/">Home</a> › <a href="#/topic/${t.id}">${t.title}</a> › <span>${b.title}</span></nav>
       <header class="branch-head">
         <div class="eyebrow">Branch ${idx + 1} of ${t.branches.length}</div>
         <h1>${b.title}</h1>
         <p class="lead">${b.summary}</p>
         <div class="tabs">
-          <a class="tab ${quizMode ? '' : 'active'}" href="${base}">📖 Learn</a>
-          <a class="tab ${quizMode ? 'active' : ''}" href="${base}/quiz">✏️ Quiz <span class="tab-count">${(b.quiz || []).length}</span></a>
+          <a class="tab ${quizMode ? '' : 'active'}" href="${base}">Learn</a>
+          <a class="tab ${quizMode ? 'active' : ''}" href="${base}/quiz">Quiz <span class="tab-count">${(b.quiz || []).length}</span></a>
         </div>
       </header>
       ${quizMode
@@ -211,7 +194,13 @@ function renderBranch(t, b, quizMode) {
       nextLabel: next ? `Next branch: ${next.title}` : 'Take the final exam'
     });
     start();
-  } else buildToc(el);
+  } else {
+    buildToc(el);
+    const article = el.querySelector('.content');
+    markTerms(article, t, bKey(t, b));
+    trackReading(bKey(t, b), article);
+    landJump(bKey(t, b), article);
+  }
 }
 
 function renderFinal(t) {
@@ -220,8 +209,8 @@ function renderFinal(t) {
   t.branches.forEach(b => (b.quiz || []).forEach(q => pool.push({ ...q, branch: b.title })));
   const el = setView(`<div class="layout">${sidebar(t, '__final')}
     <section class="main">
-      <nav class="crumbs"><a href="#/">Topics</a> › <a href="#/topic/${t.id}">${t.title}</a> › <span>Final exam</span></nav>
-      <header class="branch-head"><div class="eyebrow">Mixed review</div><h1>🏁 Final exam</h1>
+      <nav class="crumbs"><a href="#/">Home</a> › <a href="#/topic/${t.id}">${t.title}</a> › <span>Final exam</span></nav>
+      <header class="branch-head"><div class="eyebrow">Mixed review</div><h1>Final exam</h1>
         <p class="lead">Random questions drawn from all ${t.branches.length} branches (${pool.length} in the pool).</p></header>
       <div id="quiz"><div class="quiz-card start">
         <h3>How many questions?</h3>
@@ -429,7 +418,7 @@ function runQuiz(container, questions, opts) {
     document.onkeydown = null;
     const pct = Math.round((score / qs.length) * 100);
     if (opts.key) Progress.record(opts.key, score, qs.length);
-    const msg = pct === 100 ? 'Perfect score! 🎉' : pct >= 80 ? 'Great work. You know this branch well.' : pct >= 50 ? 'Good progress. Review the misses below.' : 'Worth another read. Review the notes and try again.';
+    const msg = pct === 100 ? 'Perfect score!' : pct >= 80 ? 'Great work. You know this branch well.' : pct >= 50 ? 'Good progress. Review the misses below.' : 'Worth another read. Review the notes and try again.';
     const deg = Math.round(pct * 3.6);
     container.innerHTML = `
       <div class="quiz-card result">
@@ -437,7 +426,7 @@ function runQuiz(container, questions, opts) {
         <h3>${msg}</h3>
         <div class="result-actions">
           <button class="btn primary" id="retry">↻ Retry quiz</button>
-          <a class="btn" href="${opts.reviewHref}">📖 Review notes</a>
+          <a class="btn" href="${opts.reviewHref}">Review notes</a>
           <a class="btn ghost" href="${opts.nextHref}">${opts.nextLabel} →</a>
         </div>
       </div>
@@ -482,8 +471,14 @@ function questionBody(q) {
 /* ---------- router ---------- */
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean);
+  READING = null;
+  document.onkeydown = null;
+  const t = parts[0] === 'topic' && TOPICS.find(x => x.id === parts[1]);
+  const root = document.documentElement.style;            // each topic's pages take its colour
+  if (t && t.color) root.setProperty('--accent', t.color); else root.removeProperty('--accent');
+  if (parts[0] === 'today') return renderToday();
+  if (parts[0] === 'map') return renderMap(parts[1]);
   if (parts[0] === 'topic') {
-    const t = TOPICS.find(x => x.id === parts[1]);
     if (t) {
       if (parts[2] === 'final') return renderFinal(t);
       if (parts[2] === 'review') return renderReview(t, parts[3]);
@@ -492,7 +487,7 @@ function route() {
       return renderTopic(t);
     }
   }
-  renderHome();
+  renderHome(parts[0] === 'deck' ? parts[1] : null);
 }
 
 /* ---------- theme ---------- */
@@ -506,5 +501,6 @@ function startApp() {
   window.addEventListener('hashchange', route);
   const tb = document.getElementById('themeToggle');
   if (tb) tb.addEventListener('click', toggleTheme);
+  document.getElementById('searchOpen').addEventListener('click', () => openSearch());
   route();
 }

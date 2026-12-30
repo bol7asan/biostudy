@@ -1,0 +1,56 @@
+/* Prostate cancer · Drugs: quiz and flashcards */
+(function () {
+  const b = TOPICS.find(x => x.id === 'prostate-cancer').branches.find(x => x.id === 'drugs');
+  b.quiz = [
+    { type: 'match', q: 'Match each drug to its attack.',
+      pairs: [['Abiraterone', 'Starve'], ['Enzalutamide', 'Jam'], ['Capivasertib', 'Crack'], ['Pluvicto', 'Deliver'], ['Xaluritamig', 'Recruit']],
+      explain: 'Starve cuts androgen, jam blocks AR, crack hits an existing fault, deliver brings a poison, recruit brings T cells.' },
+    { type: 'mcq', q: 'What does an AR degrader do that enzalutamide does not?',
+      options: ['Lowers testosterone', 'Destroys the AR protein', 'Repairs DNA', 'Brings in T cells'], answer: 1,
+      explain: 'A degrader hooks AR to the cell\'s own shredder. Enzalutamide only sits in the slot.' },
+    { type: 'mcq', q: 'A tumour has lost PTEN. Which drug matches?',
+      options: ['Capivasertib', 'Talazoparib', 'Xaluritamig', 'Docetaxel'], answer: 0,
+      explain: 'PTEN loss switches on the AKT growth signal, and capivasertib blocks AKT.' },
+    { type: 'mcq', q: 'A tumour has lost BRCA2. Which kind of drug matches?',
+      options: ['AKT inhibitor', 'EZH2 inhibitor', 'PARP inhibitor', 'BET inhibitor'], answer: 2,
+      explain: 'BRCA2 loss breaks one repair route. Blocking PARP removes the backup.' },
+    { type: 'multi', q: 'Which of these are surface "addresses" used by drugs?',
+      options: ['PSMA', 'STEAP1', 'B7-H3', 'CYP11A1'], answer: [0, 1, 2],
+      explain: 'CYP11A1 is an enzyme inside cells that starts steroid production. Opevesostat blocks it.' },
+    { type: 'tf', q: 'A PSMA scan before Pluvicto checks that the tumour has the target.', answer: true,
+      explain: 'Without PSMA on the surface, the drug has nowhere to deliver its radiation.' },
+    { type: 'fill', q: 'Mevrometostat blocks the silencing enzyme ______.', answer: ['EZH2'],
+      explain: 'It is being tested together with enzalutamide in phase 3.' },
+    { type: 'order', q: 'Put the questions in the order trials ask them.',
+      items: ['What dose is safe?', 'Does it do anything?', 'Is it better than today\'s treatment?'],
+      explain: 'Phase 1, phase 2, phase 3.' },
+    { type: 'tf', q: 'If a drug improves rPFS, patients always live longer.', answer: false,
+      explain: 'rPFS is time without growth on scans, or death. Overall survival is a separate result.' },
+    { type: 'mcq', q: 'How does a T-cell engager differ from anti-PD-1?',
+      options: ['It ties a T cell to the tumour', 'It releases a brake', 'It carries radiation', 'It lowers androgen'], answer: 0,
+      explain: 'It holds a T cell on one side and the tumour on the other. Anti-PD-1 only releases a brake.' },
+    { type: 'mcq', q: 'A new drug joins an antibody against B7-H3 to a chemotherapy. What is it?',
+      options: ['A radioligand', 'A degrader', 'An antibody-drug conjugate', 'A T-cell engager'], answer: 2,
+      explain: 'Antibody as the address, chemotherapy as the parcel. Ifinatamab deruxtecan is the example.' },
+    { type: 'mcq', q: 'Which three words describe where the field is going?',
+      options: ['Later, broader, simpler', 'Earlier, matched, combined', 'Stronger, faster, cheaper', 'Older, fewer, single'], answer: 1,
+      explain: 'Give good drugs earlier, match them to a test, and combine them.' }
+  ];
+  b.cards = [
+    { front: 'The five attacks on a prostate tumour', back: 'Starve, Jam, Crack, Deliver, Recruit.' },
+    { front: 'Abiraterone: which attack?', back: 'Starve. It blocks CYP17A1, so the body and tumour make less androgen.' },
+    { front: 'Enzalutamide, apalutamide, darolutamide', back: 'Jam. They sit in AR\'s hormone slot.' },
+    { front: 'Blocker or degrader: the difference', back: 'A blocker plugs AR and AR stays. A degrader sends AR to the cell\'s shredder.' },
+    { front: 'BMS-986365', back: 'An AR degrader that also blocks AR. In phase 3 (December 2026).' },
+    { front: 'Opevesostat', back: 'Starves harder: blocks CYP11A1, the first step of all steroid production. In phase 3 (December 2026).' },
+    { front: 'BRCA2 lost: which drug type?', back: 'PARP inhibitor, such as olaparib or talazoparib. This is synthetic lethality.' },
+    { front: 'PTEN lost: which drug?', back: 'Capivasertib, an AKT inhibitor. Given with abiraterone. Approved June 2026.' },
+    { front: 'Mevrometostat', back: 'Blocks EZH2, a silencing enzyme. Tested with enzalutamide in phase 3 (December 2026).' },
+    { front: 'Pluvicto: address and parcel', back: 'Address: PSMA. Parcel: radiation from lutetium-177.' },
+    { front: 'Xaluritamig: address and parcel', back: 'Address: STEAP1. Parcel: a T cell. In phase 3 (December 2026).' },
+    { front: 'Ifinatamab deruxtecan: address and parcel', back: 'Address: B7-H3. Parcel: chemotherapy. In phase 3 (December 2026).' },
+    { front: 'Antibody-drug conjugate (ADC)', back: 'An antibody carrying chemotherapy to cells that show its target.' },
+    { front: 'rPFS or overall survival?', back: 'rPFS: time without growth on scans, or death. Overall survival: time alive. One can improve without the other.' },
+    { front: 'Three trends in prostate drugs', back: 'Earlier, matched to a test, combined.' }
+  ];
+})();

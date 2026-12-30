@@ -6,25 +6,28 @@ registerTopic({
   icon: '🤖',
   color: '#0ea5b7',
   intro: `
-    <p><b>How to use this topic:</b> look at the picture in each section first, then read the few lines under it. Every section ends with a memory hook and open <b>Test yourself</b> boxes. Each branch has <b>Try it yourself</b> exercises in the folder <code>BioStudy/exercises/ml</code>. Run them: you only learn to code by writing and changing code.</p>
-    <p class="muted">Planned branches: 1 The learning loop · 2 Neural nets and PyTorch · 3 Transformers and attention · 4 Biological data types · 5 Biological foundation models · 6 Training at scale · 7 Evaluation and data curation · 8 Interpretability · 9 Agents and closed-loop discovery. A short application and interview prep branch can be added any time. Branches are added on request.</p>`,
+    <p>Start with the pictures and the one or two lines under each. That is enough for a first read. The <b>Go deeper</b> boxes hold the code and the finer points for later.</p>
+    <details class="reveal"><summary>What is planned next</summary>
+    <p>2 Neural nets and PyTorch, 3 Transformers and attention, 4 Biological data types, 5 Biological foundation models, 6 Training at scale, 7 Evaluation and data curation, 8 Interpretability, 9 Agents and closed-loop discovery. Branches are added when you ask for them.</p></details>`,
   branches: [
     {
       id: 'learning-loop',
       title: 'The Learning Loop',
-      summary: 'Five pictures: the loop, gradient descent, overfitting, the three-way split and the metrics that can lie.',
+      summary: 'How a model learns, how it can fool you, and how to check it honestly.',
       content: `
-<div class="bigidea"><b>The whole branch in one line:</b> machine learning is a <b>loop</b> (guess, grade, nudge, repeat) that follows the <b>slope downhill</b>. You must test on data the model has <b>never seen</b>, and your <b>metric</b> must fit the problem.</div>
+<div class="bigidea"><b>One example for the whole page:</b> you want a computer to look at a cell and say <b>tumour</b> or <b>healthy</b>. You show it many cells with the right answers, and it learns by guessing and correcting itself.</div>
 
-<h2>Picture 1 · The loop</h2>
-<figure class="diagram" data-diagram="learningLoop"><figcaption>Animated: the orange dot goes round the loop. Every machine learning model you will meet, including the largest biological foundation models, is some version of this.</figcaption></figure>
-<div class="hooks">
-  <div class="hook"><div class="h-top">🎯</div><div class="h-name">Model</div><div class="h-say">A function with adjustable knobs (called weights or parameters).</div></div>
-  <div class="hook"><div class="h-top">📏</div><div class="h-name">Loss</div><div class="h-say">One number that says how wrong the guesses are. Lower is better.</div></div>
-  <div class="hook"><div class="h-top">🧭</div><div class="h-name">Gradient</div><div class="h-say">For every knob: which way makes the loss go up? Go the other way.</div></div>
-</div>
-<div class="mnemonic"><div class="m-icon">🧠</div><div class="m-body"><b>Guess. Grade. Nudge. Repeat.</b><span class="m-sub">That is all "training" means. A model with 100 billion weights does exactly what a two-knob line does, just many more times.</span></div></div>
-<h3>The whole loop in six lines of Python</h3>
+<h2>Picture 1 · Learning is a loop</h2>
+<figure class="diagram" data-diagram="learningLoop"><figcaption>Follow the orange dot around the loop.</figcaption></figure>
+<ul>
+  <li><b>Guess:</b> the model says "tumour" or "healthy".</li>
+  <li><b>Grade:</b> compare with the right answer. The <b>loss</b> is one number for how wrong it was.</li>
+  <li><b>Nudge:</b> turn the model's knobs (its <b>weights</b>) a little, so the next guess is less wrong.</li>
+</ul>
+<div class="mnemonic"><div class="m-icon">🧠</div><div class="m-body"><b>Guess. Grade. Nudge. Repeat.</b></div></div>
+<details class="reveal"><summary>Test yourself: the loss went down. Is the model better or worse?</summary>
+<p><b>Better</b>, on the examples it is practising with. Loss measures how wrong it is, so lower is better.</p></details>
+<details class="reveal deeper"><summary>Go deeper: the loop in Python</summary>
 <pre><code>for step in range(STEPS):
     preds  = [w * x + b for x in xs]                 # GUESS
     errors = [p - y for p, y in zip(preds, ys)]
@@ -33,92 +36,71 @@ registerTopic({
     grad_b = 2 * sum(errors) / len(xs)
     w -= LEARNING_RATE * grad_w                      # NUDGE
     b -= LEARNING_RATE * grad_b</code></pre>
-<details class="reveal"><summary>Test yourself: in the code above, why is there a minus sign in <code>w -= LEARNING_RATE * grad_w</code>?</summary>
-<p>The gradient points <b>uphill</b> (the direction the loss increases). To lower the loss you step the <b>opposite</b> way, so you subtract.</p></details>
+<p>This model has two knobs, <code>w</code> and <code>b</code>. The slope for each knob (<code>grad_w</code>, <code>grad_b</code>) points uphill, towards more loss. The minus sign makes the step go downhill.</p>
+<p><b>Run it:</b> <code>python3 BioStudy/exercises/ml/01_learning_loop.py</code>. Watch <code>w</code> and <code>b</code> approach 3 and 2.</p></details>
 
-<div class="tryit"><div class="ti-title">🛠 Try it yourself: exercise 1</div>
-Run <code>python3 BioStudy/exercises/ml/01_learning_loop.py</code> and watch the loss fall and <code>w</code>, <code>b</code> approach 3 and 2. Then work through the "TRY THIS" list at the bottom of the file (change the learning rate, the steps, the hidden rule).</div>
-
-<h2>Picture 2 · Gradient descent: rolling downhill in a fog</h2>
-<figure class="diagram" data-diagram="gradDescent"><figcaption>Animated: three balls with three learning rates on the same bowl-shaped loss curve.</figcaption></figure>
-<div class="mnemonic"><div class="m-icon">🌫️</div><div class="m-body"><b>Downhill in a fog: you only feel the slope under your feet.</b><span class="m-sub">You cannot see the whole landscape. You feel the local slope, take a step of size <i>learning rate</i>, and feel again. Too small a step crawls. Too big a step overshoots and bounces away.</span></div></div>
+<h2>Picture 2 · Which way to nudge? Downhill</h2>
+<p>Picture the loss as a valley. The bottom is the best model. The model cannot see the valley, but it can feel the slope under its feet. That slope is the <b>gradient</b>. It points uphill, so the model steps the other way.</p>
+<p>The <b>learning rate</b> is the size of each step. Try three settings: 0.05, 0.30 and 1.08.</p>
+<div class="lab" data-lab="learningRate"></div>
+<div class="mnemonic"><div class="m-icon">⛰️</div><div class="m-body"><b>Too small crawls. Too big flies out.</b></div></div>
+<details class="reveal"><summary>Test yourself: the loss shoots up and turns into <code>nan</code>. What do you change first?</summary>
+<p>Lower the <b>learning rate</b>. The steps are too big. (<code>nan</code> means "not a number": the loss grew until the computer could not hold it.)</p></details>
+<details class="reveal deeper"><summary>Go deeper: how this works in big models</summary>
 <ul>
-  <li><strong>Learning rate</strong> is the most important dial. When training explodes (loss becomes <code>nan</code>) or barely moves, check it first.</li>
-  <li><strong>Real losses are not simple bowls.</strong> They have flat areas and many dips. In practice, large networks still train well with gradient descent.</li>
-  <li><strong>Stochastic</strong> gradient descent uses a small random batch of data for each nudge. It is noisier but far cheaper, and it scales to huge datasets.</li>
+  <li><b>Small batches:</b> checking every example before each step is slow, so real training uses a small random handful each time. This is <b>stochastic gradient descent</b>.</li>
+  <li><b>Many layers:</b> <b>backpropagation</b> works out the slope for every weight. It is the chain rule, applied one layer at a time.</li>
+  <li><b>Bumpy valleys:</b> real losses are not smooth bowls, but the same method still works well in practice.</li>
+</ul></details>
+
+<h2>Picture 3 · Memorising is not learning</h2>
+<figure class="diagram" data-diagram="overfit"><figcaption>Both lines fall at first. When the orange one turns back up, the model has started memorising.</figcaption></figure>
+<p>A student who memorises last year's answers fails a new exam. A model can do the same: perfect on the cells it studied, poor on new ones. This is <b>overfitting</b>.</p>
+<div class="mnemonic"><div class="m-icon">📚</div><div class="m-body"><b>Great on old, bad on new: it memorised.</b></div></div>
+<details class="reveal"><summary>Test yourself: the loss is 0.01 on studied cells and 0.80 on new cells. What happened?</summary>
+<p><b>Overfitting.</b> It memorised the studied cells. More data helps, and so does stopping earlier, at the green line.</p></details>
+<details class="reveal deeper"><summary>Go deeper: fixes, and the opposite problem</summary>
+<ul>
+  <li><b>Fixes for overfitting:</b> more data, stopping early, a smaller model, or <b>regularisation</b> (tricks such as weight decay and dropout that make memorising harder).</li>
+  <li><b>Underfitting</b> is the opposite: poor on old <i>and</i> new cells. The model is too simple or has not trained long enough.</li>
 </ul>
-<details class="reveal"><summary>Test yourself: your loss turns into <code>nan</code> after a few steps. What do you suspect first?</summary>
-<p>A learning rate that is <b>too large</b>: the steps overshoot more each time until the numbers blow up. Lower it by 10× and try again.</p></details>
+<p><b>Run it:</b> <code>python3 BioStudy/exercises/ml/02_overfitting.py</code></p></details>
 
-<h2>Picture 3 · Memorising vs learning</h2>
-<figure class="diagram" data-diagram="overfit"><figcaption>Animated: the blue dot (training) keeps sinking. The orange dot (validation) turns back up. The green line marks the best moment to stop.</figcaption></figure>
-<div class="mnemonic"><div class="m-icon">📚</div><div class="m-body"><b>Memorising the answer key is not learning the subject.</b><span class="m-sub">A model with enough capacity can memorise its training examples (train error near zero) and still fail on new data. Only validation loss tells you whether it learned the subject.</span></div></div>
-<table>
-  <thead><tr><th></th><th>Train error</th><th>Validation error</th><th>Fix</th></tr></thead>
-  <tbody>
-    <tr><td><b>Underfitting</b> (too simple)</td><td>High</td><td>High</td><td>Bigger model, train longer, better features</td></tr>
-    <tr><td><b>Just right</b></td><td>Low</td><td>Low (close to train)</td><td>Ship it</td></tr>
-    <tr><td><b>Overfitting</b> (memorising)</td><td>Very low</td><td>Much higher</td><td>More data, regularisation, early stopping, smaller model</td></tr>
-  </tbody>
-</table>
-<details class="reveal"><summary>Test yourself: train loss 0.01, validation loss 0.80. What is happening and what are two fixes?</summary>
-<p><b>Overfitting.</b> Fixes: more (or more varied) data, regularisation such as weight decay or dropout, a smaller model, or <b>early stopping</b> at the point where validation loss was lowest.</p></details>
-<div class="tryit"><div class="ti-title">🛠 Try it yourself: exercise 2</div>
-Run <code>python3 BioStudy/exercises/ml/02_overfitting.py</code>. With k = 1 the training error is exactly zero, but validation error is not the lowest. Find the best k, then follow the "TRY THIS" list.</div>
-
-<h2>Picture 4 · Three exams, never peek at the last</h2>
-<figure class="diagram" data-diagram="splits"><figcaption>Split the data into three parts before you do anything else.</figcaption></figure>
-<div class="mnemonic"><div class="m-icon">🎓</div><div class="m-body"><b>Practice, mock, final. Never tune on the final.</b><span class="m-sub">Train is for learning. Validation is for decisions (learning rate, model size, when to stop). Test is for one honest score at the very end. If you adjust anything after seeing test results, it has become a validation set and you have lost your honest score.</span></div></div>
+<h2>Picture 4 · Keep some data hidden</h2>
+<figure class="diagram" data-diagram="splits"><figcaption>Split the cells into three piles before you start.</figcaption></figure>
+<p>To know whether the model really learned, test it on cells it has never seen. If you keep adjusting the model after looking at the final exam, the score is no longer honest.</p>
+<div class="mnemonic"><div class="m-icon">🎓</div><div class="m-body"><b>Practice, mock, final. Open the final once.</b></div></div>
+<details class="reveal"><summary>Test yourself: cells from the same patient are in both practice and final. Why is that a problem?</summary>
+<p>Cells from one patient look alike, so the final exam contains near-copies of the practice questions. The score looks better than it should. Put each patient in <b>one pile only</b>.</p></details>
+<details class="reveal deeper"><summary>Go deeper: data leakage in biology</summary>
+<p>When hints about the final exam slip into practice, it is called <b>data leakage</b>. Biology is full of it, because samples are often related:</p>
 <ul>
-  <li><strong>Data leakage</strong> means test information sneaks into training (duplicates, related samples, or normalising with statistics from all data). It makes results look great and wrong.</li>
-  <li><strong>In biology, random splits often leak.</strong> Proteins in the same family share sequence, so a random split lets the model "recognise" test proteins. Cells from one patient or one batch share quirks. Split by <b>family, patient or batch</b> instead.</li>
+  <li><b>Proteins</b> from one family have similar sequences. Split by family.</li>
+  <li><b>Cells</b> from one patient or one batch share quirks. Split by patient or batch.</li>
+</ul></details>
+
+<h2>Picture 5 · A high score can still be useless</h2>
+<p>You test 1,000 cells and only 10 are tumour. A lazy model that always says "healthy" is right 99% of the time, and finds <b>no tumour cells at all</b>. So <b>accuracy</b> alone can fool you. Ask two better questions:</p>
+<figure class="diagram" data-diagram="confusion"><figcaption>A better model on the same 1,000 cells. It raised 8 alarms, and 6 were real.</figcaption></figure>
+<div class="mnemonic"><div class="m-icon">🔔</div><div class="m-body"><b>Precision: can I trust its alarms? Recall: did it miss any?</b></div></div>
+<details class="reveal"><summary>Test yourself: a model scores 98% accuracy but never finds a rare cell. Which number shows the problem?</summary>
+<p><b>Recall.</b> It is 0%, because the model caught none of the real ones.</p></details>
+<details class="reveal deeper"><summary>Go deeper: formulas, other scores and choosing a loss</summary>
+<ul>
+  <li><b>Precision</b> = true positives ÷ all alarms. <b>Recall</b> = true positives ÷ all real cases.</li>
+  <li><b>AUROC</b> scores how well the model ranks real cases above the rest. <b>AUPRC</b> is similar but more honest when real cases are rare.</li>
+  <li><b>Predicting a number</b> (such as expression level)? Use <b>mean squared error</b> as the loss. It punishes big misses.</li>
+  <li><b>Predicting a category</b> (such as cell type, or a hidden amino acid)? Use <b>cross-entropy</b>. It punishes being confident and wrong.</li>
 </ul>
-<details class="reveal"><summary>Test yourself: you train a protein model and split proteins at random. Test accuracy is 97%. What should worry you?</summary>
-<p>Close relatives of test proteins are probably in the training set, so the model is partly recalling, not generalising. Re-split by <b>sequence similarity / protein family</b> and see how much the score drops.</p></details>
+<p><b>Run it:</b> <code>python3 BioStudy/exercises/ml/03_metrics.py</code></p></details>
 
-<h2>Picture 5 · Metrics: when accuracy lies</h2>
-<figure class="diagram" data-diagram="confusion"><figcaption>Every classification metric is built from these four boxes.</figcaption></figure>
-<div class="mnemonic"><div class="m-icon">🔔</div><div class="m-body"><b>Precision: of my alarms, how many were real? Recall: of the real ones, how many did I catch?</b><span class="m-sub">Accuracy lies when one class is rare. If 99% of samples are negative, "always say negative" scores 99% and finds nothing.</span></div></div>
-<table>
-  <thead><tr><th>Metric</th><th>Use it when</th><th>Biology example</th></tr></thead>
-  <tbody>
-    <tr><td><b>Accuracy</b></td><td>Classes are balanced</td><td>Cell type A vs B in equal numbers</td></tr>
-    <tr><td><b>Precision / recall</b></td><td>Positives are rare and errors have different costs</td><td>Finding pathogenic variants among millions</td></tr>
-    <tr><td><b>AUROC</b></td><td>You want ranking quality across all thresholds</td><td>Scoring candidate genes</td></tr>
-    <tr><td><b>AUPRC</b></td><td>Positives are rare (more honest than AUROC then)</td><td>Rare cell type detection</td></tr>
-    <tr><td><b>MSE / correlation</b></td><td>The target is a number</td><td>Predicting expression levels</td></tr>
-  </tbody>
-</table>
-<h3>Which loss for which job</h3>
+<div class="callout key"><b>The five things to remember</b>
 <ul>
-  <li><strong>Mean squared error (MSE)</strong> for predicting a number: it punishes big misses most.</li>
-  <li><strong>Cross-entropy</strong> for predicting classes: it punishes confident wrong answers most. A model that says "99% sure" and is wrong takes a huge penalty. Language models and protein language models use cross-entropy on the next or masked token.</li>
-</ul>
-<details class="reveal"><summary>Test yourself: your rare-cell detector reports 98% accuracy but biologists say it finds nothing. What do you check?</summary>
-<p><b>Recall and precision</b> on the rare class, and the confusion matrix. With 98% negatives, a model that always says "negative" scores 98%. Use AUPRC or recall at a fixed precision instead.</p></details>
-<div class="tryit"><div class="ti-title">🛠 Try it yourself: exercise 3</div>
-Run <code>python3 BioStudy/exercises/ml/03_metrics.py</code>. Compare the lazy "always negative" model with the scoring model at three thresholds, then follow the "TRY THIS" list.</div>
-
-<h2>The maths you actually need (four ideas)</h2>
-<div class="hooks">
-  <div class="hook"><div class="h-top">📈</div><div class="h-name">Slope</div><div class="h-say">A derivative says how much the output changes if you nudge one input. The gradient is all the slopes together.</div></div>
-  <div class="hook"><div class="h-top">⛓️</div><div class="h-name">Chain rule</div><div class="h-say">Slopes multiply through a chain of steps. This is backpropagation: no more than the chain rule applied layer by layer.</div></div>
-  <div class="hook"><div class="h-top">✖️</div><div class="h-name">Dot product</div><div class="h-say">Multiply and add. Matrix multiplication is thousands of dot products, which is why GPUs help.</div></div>
-</div>
-<ul>
-  <li><strong>Probability:</strong> a model's output can be read as "how likely is each answer". Cross-entropy measures how surprised the model is by the truth.</li>
-  <li>You do <b>not</b> need to derive things by hand to start. You need to <b>recognise</b> them in code and in papers.</li>
-</ul>
-<div class="mnemonic"><div class="m-icon">⛰️</div><div class="m-body"><b>Slope, chain, multiply-and-add, surprise.</b><span class="m-sub">Derivative = slope. Chain rule = backprop. Dot product = matrix multiply. Cross-entropy = surprise.</span></div></div>
-
-<div class="callout key"><b>Key points</b>
-<ul>
-  <li><strong>The loop:</strong> guess, grade (loss), nudge (gradient), repeat.</li>
-  <li><strong>Gradient descent:</strong> step opposite the gradient. Learning rate too small crawls, too big bounces.</li>
-  <li><strong>Overfitting:</strong> train falls, validation rises. Stop early, regularise, get more data.</li>
-  <li><strong>Splits:</strong> train / validation / test. Never tune on test. Split by family, patient or batch in biology.</li>
-  <li><strong>Metrics:</strong> accuracy lies on rare classes. Use precision, recall, AUPRC.</li>
-  <li><strong>Losses:</strong> MSE for numbers, cross-entropy for classes.</li>
+  <li><b>Learning is a loop:</b> guess, grade, nudge, repeat.</li>
+  <li><b>Step downhill:</b> the learning rate is the step size.</li>
+  <li><b>Overfitting is memorising:</b> great on old data, bad on new.</li>
+  <li><b>Keep a final exam hidden</b> and open it once.</li>
+  <li><b>Accuracy can fool you</b> when the thing you want is rare. Check precision and recall.</li>
 </ul></div>
 `,
       quiz: [],
